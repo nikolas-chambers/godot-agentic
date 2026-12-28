@@ -100,6 +100,8 @@ private:
 	uint64_t finish_at = 0;
 	uint64_t give_up_at = 0;
 	Ref<RefCounted> code;
+	Ref<RefCounted> code_state;
+	bool sized = false;
 	Dictionary look;
 	struct Press {
 		int frame = 0;
@@ -125,7 +127,7 @@ private:
 	Object *_target(const Dictionary &p_args, const String &p_key = "node");
 	Node *_node(const Dictionary &p_args, const String &p_key = "node");
 	Ref<RefCounted> _compile(const String &p_body);
-	bool _set_values(Object *p_object, const Dictionary &p_values);
+	bool _read_values(Object *p_object, const Dictionary &p_values, LocalVector<Variant> &r_values);
 	bool _place_on_screen(Node *p_node, Rect2 &r_rect) const;
 	void _code_done(const Variant &p_result);
 	void _run_code(const String &p_body, const Dictionary &p_args);

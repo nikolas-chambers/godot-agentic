@@ -122,7 +122,7 @@ def start(folder, size=None, headless=False, engine=None, scene=None, extra=()):
         if not shutil.which("xvfb-run"):
             raise Problem("There is no screen. Install xvfb, or use --headless and go without pictures.")
         command = ["xvfb-run", "-a", "-s", "-screen 0 %sx24" % (size or "1920x1080")] + command
-    env = dict(os.environ, GODOT_AGENT_PORT=str(port), GODOT_AGENT_TOKEN=token)
+    env = dict(os.environ, GODOT_AGENT_PORT=str(port), GODOT_AGENT_TOKEN=token, GODOT_AGENT_SIZE=size or "")
     with open(log, "w") as out:
         process = subprocess.Popen(command, stdout=out, stderr=out, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
     # Only this user may read the token.

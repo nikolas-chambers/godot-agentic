@@ -31,6 +31,7 @@
 #include "agent_server.h"
 
 #include "core/config/engine.h"
+#include "core/config/project_settings.h"
 #include "core/input/input.h"
 #include "core/io/dir_access.h"
 #include "core/io/file_access.h"
@@ -180,6 +181,18 @@ Array AgentServer::_notes_since(int64_t p_id, int p_limit) {
 //// Talking ////
 
 void AgentServer::_poll() {
+	if (!sized) {
+		// Without a display the screen is tiny. Use the size that the game is made for.
+		sized = true;
+		if (DisplayServer::get_singleton()->get_name() == "headless") {
+			Size2i size(GLOBAL_GET("display/window/size/viewport_width"), GLOBAL_GET("display/window/size/viewport_height"));
+			const Vector<int> wanted = OS::get_singleton()->get_environment("GODOT_AGENT_SIZE").split_ints("x");
+			if (wanted.size() == 2 && wanted[0] > 0 && wanted[1] > 0) {
+				size = Size2i(wanted[0], wanted[1]);
+			}
+			_tree()->get_root()->set_size(size);
+		}
+	}
 	if (server->is_connection_available()) {
 		// A new caller takes over from an old one.
 		client = server->take_connection();
@@ -249,6 +262,7 @@ void AgentServer::_reply(const Variant &p_result) {
 	busy = false;
 	waiting = WAIT_NOTHING;
 	code.unref();
+	code_state.unref();
 	_send(reply);
 }
 
@@ -267,6 +281,7 @@ void AgentServer::_fail(const String &p_why) {
 	busy = false;
 	waiting = WAIT_NOTHING;
 	code.unref();
+	code_state.unref();
 	_send(reply);
 }
 
@@ -555,8 +570,8 @@ Object *AgentServer::_target(const Dictionary &p_args, const String &p_key) {
 				best_score = score;
 				best = String(todo[i]->get_path());
 			}
-			for (int c = 0; c < todo[i]->get_child_count(); c++) {
-				todo.push_back(todo[i]->get_child(c));
+			for (int c = 0; c < todo[i]->get_child_count(false); c++) {
+				todo.push_back(todo[i]->get_child(c, false));
 			}
 		}
 		_fail("No node \"" + name + "\"." + (best.is_empty() ? String(" Use find.") : " Did you mean " + best + "?"));
@@ -657,7 +672,7 @@ Dictionary AgentServer::_branch(Node *p_node, int p_depth) const {
 	if (script.is_valid()) {
 		out["script"] = script->get_path();
 	}
-	const int count = p_node->get_child_count();
+	const int count = p_node->get_child_count(false);
 	if (count > 0 && p_depth <= 0) {
 		out["children"] = count;
 	} else if (count > 0) {
@@ -667,7 +682,7 @@ Dictionary AgentServer::_branch(Node *p_node, int p_depth) const {
 				children.push_back(vformat("... %d more", count - 100));
 				break;
 			}
-			children.push_back(_branch(p_node->get_child(i), p_depth - 1));
+			children.push_back(_branch(p_node->get_child(i, false), p_depth - 1));
 		}
 		out["children"] = children;
 	}
@@ -707,8 +722,8 @@ void AgentServer::_cmd_find(const Dictionary &p_args) {
 	todo.push_back(top);
 	for (uint32_t i = 0; i < todo.size(); i++) {
 		Node *node = todo[i];
-		for (int c = 0; c < node->get_child_count(); c++) {
-			todo.push_back(node->get_child(c));
+		for (int c = 0; c < node->get_child_count(false); c++) {
+			todo.push_back(node->get_child(c, false));
 		}
 		const Ref<Script> script = node->get_script();
 		if (!type.is_empty() && !node->is_class(type)) {
@@ -878,9 +893,8 @@ void AgentServer::_cmd_api(const Dictionary &p_args) {
 
 //// Changing ////
 
-// Adds the changes to the open undo step.
-bool AgentServer::_set_values(Object *p_object, const Dictionary &p_values) {
-	LocalVector<Variant> values;
+// Turns the given values into ones that fit the properties.
+bool AgentServer::_read_values(Object *p_object, const Dictionary &p_values, LocalVector<Variant> &r_values) {
 	for (const Variant &key : p_values.keys()) {
 		bool valid = false;
 		const Variant old = p_object->get(key, &valid);
@@ -900,16 +914,11 @@ bool AgentServer::_set_values(Object *p_object, const Dictionary &p_values) {
 			}
 		}
 		String error;
-		values.push_back(_understand(p_values[key], type, error));
+		r_values.push_back(_understand(p_values[key], type, error));
 		if (!error.is_empty()) {
 			_fail(String(key) + ": " + error);
 			return false;
 		}
-	}
-	int i = 0;
-	for (const Variant &key : p_values.keys()) {
-		history->add_do_property(p_object, key, values[i++]);
-		history->add_undo_property(p_object, key, p_object->get(key));
 	}
 	return true;
 }
@@ -920,12 +929,17 @@ void AgentServer::_cmd_set(const Dictionary &p_args) {
 		return;
 	}
 	const Dictionary values = p_args["props"];
-	history->create_action("set");
-	const bool good = _set_values(object, values);
-	history->commit_action(good);
-	if (!good) {
+	LocalVector<Variant> fitting;
+	if (!_read_values(object, values, fitting)) {
 		return;
 	}
+	history->create_action("set");
+	int i = 0;
+	for (const Variant &key : values.keys()) {
+		history->add_do_property(object, key, fitting[i++]);
+		history->add_undo_property(object, key, object->get(key));
+	}
+	history->commit_action();
 	// Tell what the values became: a setter may have changed them.
 	Dictionary out;
 	for (const Variant &key : values.keys()) {
@@ -1017,6 +1031,8 @@ void AgentServer::_run_code(const String &p_body, const Dictionary &p_args) {
 	if (object != nullptr && object->get_class() == "GDScriptFunctionState") {
 		// It is waiting for something. The answer comes when it is done.
 		waiting = WAIT_CODE;
+		// Only this object tells about the end, even after more than one await.
+		code_state = result;
 		give_up_at = OS::get_singleton()->get_ticks_msec() + uint64_t(double(p_args.get("timeout", 20.0)) * 1000.0);
 		object->connect("completed", callable_mp(this, &AgentServer::_code_done), CONNECT_ONE_SHOT);
 		return;
@@ -1070,13 +1086,17 @@ void AgentServer::_cmd_add(const Dictionary &p_args) {
 	if (p_args.has("name")) {
 		node->set_name(p_args["name"]);
 	}
-	history->create_action("add");
-	if (!_set_values(node, p_args.get("props", Dictionary()))) {
-		history->commit_action(false);
-		history->undo();
+	const Dictionary values = p_args.get("props", Dictionary());
+	LocalVector<Variant> fitting;
+	if (!_read_values(node, values, fitting)) {
 		memdelete(node);
 		return;
 	}
+	int i = 0;
+	for (const Variant &key : values.keys()) {
+		node->set(key, fitting[i++]);
+	}
+	history->create_action("add");
 	Node *owner = _scene();
 	history->add_do_method(Callable(parent, "add_child").bind(node, true));
 	if (owner != node) {
@@ -1109,8 +1129,8 @@ void AgentServer::_cmd_remove(const Dictionary &p_args) {
 		if (todo[i]->get_owner() != nullptr) {
 			history->add_undo_property(todo[i], "owner", todo[i]->get_owner());
 		}
-		for (int c = 0; c < todo[i]->get_child_count(); c++) {
-			todo.push_back(todo[i]->get_child(c));
+		for (int c = 0; c < todo[i]->get_child_count(false); c++) {
+			todo.push_back(todo[i]->get_child(c, false));
 		}
 	}
 	history->add_undo_reference(node);
@@ -1615,8 +1635,8 @@ void AgentServer::_cmd_check(const Dictionary &p_args) {
 		for (uint32_t i = 0; i < todo.size(); i++) {
 			_check_node(todo[i], screen, problems, buttons);
 			in_3d = in_3d || (todo[i]->is_class("GeometryInstance3D") && todo[i]->get_viewport() == root);
-			for (int c = 0; c < todo[i]->get_child_count(); c++) {
-				todo.push_back(todo[i]->get_child(c));
+			for (int c = 0; c < todo[i]->get_child_count(false); c++) {
+				todo.push_back(todo[i]->get_child(c, false));
 			}
 		}
 		for (uint32_t a = 0; a < buttons.size() && a < 300; a++) {
