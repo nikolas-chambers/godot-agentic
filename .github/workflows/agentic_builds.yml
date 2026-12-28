@@ -1,0 +1,79 @@
+name: Agentic builds
+# Linux arm64 editor and Android arm64 template: what we need to make and test games on a phone.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: agentic-builds-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux-editor-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-bin
+      - uses: ./.github/actions/godot-cache-restore
+        with:
+          cache-name: agentic-linux-editor-arm64
+        continue-on-error: true
+      - uses: ./.github/actions/godot-deps
+        with:
+          python-arch: arm64
+      - uses: ./.github/actions/godot-build
+        with:
+          platform: linuxbsd
+          target: editor
+          scons-flags: arch=arm64 debug_symbols=no
+      - uses: ./.github/actions/godot-cache-save
+        with:
+          cache-name: agentic-linux-editor-arm64
+        continue-on-error: true
+      - name: Check that it starts
+        run: ./bin/godot.linuxbsd.editor.arm64 --version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-editor-arm64
+          path: bin/godot.linuxbsd.editor.arm64
+          retention-days: 5
+
+  android-template-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: ./.github/actions/godot-cache-restore
+        with:
+          cache-name: agentic-android-template-arm64
+        continue-on-error: true
+      - uses: ./.github/actions/godot-deps
+      - name: Download Swappy (smooth frame timing)
+        run: python ./misc/scripts/install_swappy_android.py
+      - uses: ./.github/actions/godot-build
+        with:
+          platform: android
+          target: template_debug
+          scons-flags: arch=arm64 swappy=yes debug_symbols=no
+      - uses: ./.github/actions/godot-cache-save
+        with:
+          cache-name: agentic-android-template-arm64
+        continue-on-error: true
+      - name: Make the template APK
+        working-directory: platform/android/java
+        run: ./gradlew generateGodotTemplates
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-template-arm64
+          path: bin/*.apk
+          retention-days: 5
