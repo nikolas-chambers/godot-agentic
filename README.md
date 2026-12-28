@@ -9,7 +9,7 @@ Free and open source, MIT licensed. Built on Godot 4.8, so Godot 4 projects, tut
 
 ## What AI can do with it
 
-| | |
+| It can | How |
 |---|---|
 | **Find** | Any part of the running game by name, type or text, and where it is on the screen |
 | **Change** | Any property, add or remove parts, undo, and save the result as a scene |
