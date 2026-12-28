@@ -2,6 +2,12 @@ name: Agentic builds
 # Linux arm64 editor and Android arm64 template: what we need to make and test games on a phone.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Build only this one
+        type: choice
+        options: [all, linux, android]
+        default: all
 
 concurrency:
   group: agentic-builds-${{ github.ref_name }}
@@ -12,6 +18,7 @@ permissions:
 
 jobs:
   linux-editor-arm64:
+    if: inputs.only != 'android'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     steps:
@@ -45,6 +52,7 @@ jobs:
           retention-days: 5
 
   android-template-arm64:
+    if: inputs.only != 'linux'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:

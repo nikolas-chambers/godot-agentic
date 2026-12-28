@@ -1,0 +1,117 @@
+[
+ {
+  "name": "help",
+  "params": "",
+  "help": "List all commands."
+ },
+ {
+  "name": "find",
+  "params": "class:string? name:string? text:string? group:string? script:string? visible:bool? in:string? props:array? limit:int?",
+  "help": "Find nodes. name and text may use * wildcards. Gives path, class, text, place, and whether each is visible."
+ },
+ {
+  "name": "tree",
+  "params": "node:string? depth:int?",
+  "help": "Show the nodes below a node (default: the current scene, 3 levels)."
+ },
+ {
+  "name": "get",
+  "params": "node:string props:array?",
+  "help": "Read properties of a node or resource. Without props: everything that differs from the default."
+ },
+ {
+  "name": "api",
+  "params": "class:string match:string? all:bool?",
+  "help": "Show the properties, methods and signals of a class, own ones only unless all is true."
+ },
+ {
+  "name": "set",
+  "params": "node:string props:object",
+  "help": "Change properties. Values are JSON or Godot text such as \"Vector3(1, 2, 3)\" or \"res://a.png\". Can be undone."
+ },
+ {
+  "name": "call",
+  "params": "node:string method:string args:array?",
+  "help": "Call a method and get what it returns."
+ },
+ {
+  "name": "eval",
+  "params": "code:string timeout:float?",
+  "help": "Work out one GDScript expression. tree, root and scene are ready to use; await works."
+ },
+ {
+  "name": "run",
+  "params": "code:string timeout:float?",
+  "help": "Run GDScript lines. tree, root and scene are ready to use; await works; use return to answer."
+ },
+ {
+  "name": "add",
+  "params": "parent:string? class:string? scene:string? name:string? props:object?",
+  "help": "Add a node of a class, or an instance of a scene file. Can be undone."
+ },
+ {
+  "name": "remove",
+  "params": "node:string",
+  "help": "Take a node out. Can be undone."
+ },
+ {
+  "name": "undo",
+  "params": "",
+  "help": "Undo the last set, add or remove."
+ },
+ {
+  "name": "redo",
+  "params": "",
+  "help": "Redo what was undone."
+ },
+ {
+  "name": "save",
+  "params": "path:string node:string?",
+  "help": "Save a node and all below it as a scene file."
+ },
+ {
+  "name": "open",
+  "params": "path:string",
+  "help": "Change to another scene file. Undo history starts over."
+ },
+ {
+  "name": "reload",
+  "params": "path:string",
+  "help": "Load a changed script file into the running game, keeping its state."
+ },
+ {
+  "name": "input",
+  "params": "tap:any? drag:array? key:string? action:string? text:string? hold:float? touch:bool?",
+  "help": "Play the game. tap: [x, y] or a node. drag: [[x, y], [x, y]]. key: \"Enter\" or \"Ctrl+S\". action: an input map name. Answers when it is let go."
+ },
+ {
+  "name": "wait",
+  "params": "frames:int? seconds:float? until:string? timeout:float?",
+  "help": "Let the game run for a while, or until a GDScript expression is true."
+ },
+ {
+  "name": "look",
+  "params": "path:string node:string? rect:array? width:int?",
+  "help": "Save a picture of the game, or only of one node or [x, y, w, h], as a PNG file."
+ },
+ {
+  "name": "check",
+  "params": "node:string? scripts:bool?",
+  "help": "Find problems: text outside its box, things off screen, missing pictures and models, overlapping buttons. With node: why it cannot be seen. With scripts: errors in all script files."
+ },
+ {
+  "name": "log",
+  "params": "since:int? limit:int?",
+  "help": "Show errors and warnings of the game. Replies to other commands also carry new ones."
+ },
+ {
+  "name": "perf",
+  "params": "",
+  "help": "Show speed, memory and drawing numbers."
+ },
+ {
+  "name": "quit",
+  "params": "",
+  "help": "End the game."
+ }
+]
