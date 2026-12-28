@@ -80,8 +80,9 @@ offset_bottom = 220.0
 text = "Fits"
 [node name="Box" type="PanelContainer" parent="."]
 offset_left = 200.0
+offset_top = 100.0
 offset_right = 300.0
-offset_bottom = 50.0
+offset_bottom = 150.0
 [node name="Inner" type="Control" parent="Box"]
 [node name="Name" type="Label" parent="Box/Inner"]
 offset_top = -20.0

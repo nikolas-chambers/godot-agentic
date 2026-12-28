@@ -1,76 +1,79 @@
-# Godot Engine
+# godot-agentic
 
-<p align="center">
-  <a href="https://godotengine.org">
-    <img src="misc/logo/logo_outlined.svg" width="400" alt="Godot Engine logo">
-  </a>
-</p>
+**A game engine that AI can use as well as you can.**
 
-## 2D and 3D cross-platform game engine
+AI is good at writing game code, but it works blind: it cannot see the game, play it, or notice that a button is off the screen.
+godot-agentic gives it eyes and hands. It can start your game, look at it, play it, change it while it runs, and check its own work.
 
-**[Godot Engine](https://godotengine.org) is a feature-packed, cross-platform
-game engine to create 2D and 3D games from a unified interface.** It provides a
-comprehensive set of [common tools](https://godotengine.org/features), so that
-users can focus on making games without having to reinvent the wheel. Games can
-be exported with one click to a number of platforms, including the major desktop
-platforms (Linux, macOS, Windows), mobile platforms (Android, iOS), as well as
-Web-based platforms and [consoles](https://godotengine.org/consoles).
+Free and open source, MIT licensed. Built on Godot 4.8, so Godot 4 projects, tutorials and add-ons still apply.
 
-## Free, open source and community-driven
+## What AI can do with it
 
-Godot is completely free and open source under the very permissive [MIT license](https://godotengine.org/license).
-No strings attached, no royalties, nothing. The users' games are theirs, down
-to the last line of engine code. Godot's development is fully independent and
-community-driven, empowering users to help shape their engine to match their
-expectations. It is supported by the [Godot Foundation](https://godot.foundation/)
-not-for-profit.
+| | |
+|---|---|
+| **Find** | Any part of the running game by name, type or text, and where it is on the screen |
+| **Change** | Any property, add or remove parts, undo, and save the result as a scene |
+| **Play** | Tap, drag, press keys, type, and wait until something happens |
+| **Look** | Take a picture of the screen, or of one part of it |
+| **Check** | Text outside its box, things off the screen, missing pictures and models, overlapping buttons, broken scripts |
+| **Ask why** | Why something cannot be seen |
+| **Swap code** | Load a changed script into the running game without starting over |
 
-Before being open sourced in [February 2014](https://github.com/godotengine/godot/commit/0b806ee0fc9097fa7bda7ac0109191c9c5e0a1ac),
-Godot had been developed by [Juan Linietsky](https://github.com/reduz) and
-[Ariel Manzur](https://github.com/punto-) for several years as an in-house
-engine, used to publish several work-for-hire titles.
+Every answer also carries new errors from the game, so nothing fails in silence.
 
-![Screenshot of a 3D scene in the Godot Engine editor](https://raw.githubusercontent.com/godotengine/godot-design/master/screenshots/editor_tps_demo_1920x1080.jpg)
+## Try it
 
-## Getting the engine
+You need Python 3 and the engine, built [the same way as Godot](https://docs.godotengine.org/en/latest/engine_details/development/compiling).
 
-### Binary downloads
+```sh
+export GODOT=/path/to/the/engine
+alias agent="python3 $PWD/modules/agentic/client/agent.py"
 
-Official binaries for the Godot editor and the export templates can be found
-[on the Godot website](https://godotengine.org/download).
+agent start --path my_game
+agent find class=Button
+agent input tap=Play
+agent look
+agent check
+agent stop
+```
 
-### Compiling from source
+**For AI programs that use MCP:** have them run `python3 modules/agentic/client/agent.py mcp`.
 
-[See the official docs](https://docs.godotengine.org/en/latest/engine_details/development/compiling)
-for compilation instructions for every supported platform.
+All commands, and how it is kept safe: [modules/agentic](modules/agentic/README.md).
 
-## Community and contributing
+## What comes next
 
-Godot is not only an engine but an ever-growing community of users and engine
-developers. The main community channels are listed [on the homepage](https://godotengine.org/community).
+1. Pictures without a window or a screen
+2. More checks: characters stuck or sunk into the ground, hands that miss their weapon, slow moments
+3. Pause, step, record, and replay a game exactly
+4. A starter project with a guide for AI agents
+5. Demo games in many genres, with one free set of art
 
-The best way to get in touch with the core engine developers is to join the
-[Godot Contributors Chat](https://chat.godotengine.org).
+## Credits
 
-To get started contributing to the project, see the [contributing guide](CONTRIBUTING.md).
-This document also includes guidelines for reporting bugs.
+**[Godot Engine](https://godotengine.org)** is the engine under all of this, made by Juan Linietsky, Ariel Manzur and
+[thousands of contributors](AUTHORS.md). If you like this project, [support Godot](https://fund.godotengine.org).
+godot-agentic is a separate project, not affiliated with or endorsed by the Godot Foundation.
 
-## Documentation and demos
+These projects gave us ideas. Thank you:
 
-The official documentation is hosted on [Read the Docs](https://docs.godotengine.org).
-It is maintained by the Godot community in its own [GitHub repository](https://github.com/godotengine/godot-docs).
+| Project | Idea |
+|---|---|
+| [gai](https://github.com/jerryshell/gai) | window-free drawing, strict checks, cheapest test for a change |
+| [Godot Agent Engine](https://github.com/shaobin1991/godot-agent-engine) | exact stepping, input snapshots, safe resource changes |
+| [Solers](https://github.com/brandlll-lee/SolersEngine) | checkpoints and receipts for AI changes |
+| [GDatp](https://github.com/nujanAgent/gdatp) | AI working in the Android editor |
+| [godot-offscreen](https://github.com/TheMarco/godot-offscreen) | testing without stealing the screen |
+| [Godot AI](https://github.com/hi-godot/godot-ai) | grouped tools, checking what the camera frames |
+| [Beckett](https://github.com/beckettlab/beckett-godot-mcp) | why an object is not visible, checks before saving, session undo |
+| [Open Godot MCP](https://github.com/masteryee-labs/Open-Godot-MCP) | step until something happens, online game tests, small replies |
+| [godot-mcp (Coding-Solo)](https://github.com/Coding-Solo/godot-mcp) | an early Godot MCP server that others built on |
+| [godot-mcp (tugcantopaloglu)](https://github.com/tugcantopaloglu/godot-mcp) | batched edits, two-tool compact mode |
+| [Godot MCP Pro](https://github.com/youichi-uda/godot-mcp-pro) | replaying a bug after the fix |
+| [Godot MCP Native](https://github.com/yurineko73/Godot-MCP-Native) | server inside the engine |
+| [Godot-MCP (IvanMurzak)](https://github.com/IvanMurzak/Godot-MCP) | one query language in place of many tools |
+| [gda](https://github.com/aigengame/godot-agent) | one schema for command line and MCP |
+| [Godogen](https://github.com/htdt/godogen) | asset making with a spending limit |
+| [ali-engine](https://github.com/macbyclp/ali-engine) | scene facts and which object is at each pixel |
 
-The [class reference](https://docs.godotengine.org/en/latest/classes/)
-is also accessible from the Godot editor.
-
-We also maintain official demos in their own [GitHub repository](https://github.com/godotengine/godot-demo-projects)
-as well as the [Asset Store](https://store.godotengine.org/).
-
-There are also a number of other
-[learning resources](https://docs.godotengine.org/en/latest/community/tutorials.html)
-provided by the community, such as text and video tutorials, demos, etc.
-Consult the [community channels](https://godotengine.org/community)
-for more information.
-
-[![Code Triagers Badge](https://www.codetriage.com/godotengine/godot/badges/users.svg)](https://www.codetriage.com/godotengine/godot)
-[![Translate on Weblate](https://hosted.weblate.org/widgets/godot-engine/-/godot/svg-badge.svg)](https://hosted.weblate.org/engage/godot-engine/?utm_source=widget)
+Code we reuse keeps its own copyright and licence, listed in [COPYRIGHT.txt](COPYRIGHT.txt). Our licence is Godot's: [MIT](LICENSE.txt).
